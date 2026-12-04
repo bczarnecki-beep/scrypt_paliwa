@@ -1,91 +1,91 @@
 {
-  "data": "2026-11-27",
+  "data": "2026-12-04",
   "zrodlo": "AutoCentrum.pl",
   "polska": [
-    5.78,
-    6.27,
-    7.14
+    5.68,
+    6.37,
+    7.04
   ],
   "regiony": {
     "dolnośląskie": [
-      5.85,
-      6.47,
-      6.91
+      null,
+      null,
+      null
     ],
     "kujawsko-pomorskie": [
-      5.73,
-      6.4,
+      null,
+      null,
       null
     ],
     "lubelskie": [
-      5.7,
-      6.35,
-      7.3
+      null,
+      null,
+      null
     ],
     "lubuskie": [
-      5.59,
-      6.27,
+      null,
+      null,
       null
     ],
     "łódzkie": [
-      5.78,
-      5.9,
-      7.34
+      null,
+      null,
+      null
     ],
     "małopolskie": [
-      5.82,
       null,
-      7.19
+      null,
+      null
     ],
     "mazowieckie": [
-      5.73,
-      6.39,
-      7.27
+      5.59,
+      6.28,
+      6.98
     ],
     "opolskie": [
-      5.67,
+      null,
       null,
       null
     ],
     "podkarpackie": [
-      5.68,
+      5.8,
       null,
-      7.08
+      6.99
     ],
     "podlaskie": [
-      5.88,
+      5.59,
       null,
       null
     ],
     "pomorskie": [
-      5.77,
-      5.9,
+      null,
+      null,
       null
     ],
     "śląskie": [
-      5.81,
-      6.25,
-      7.24
+      null,
+      null,
+      null
     ],
     "świętokrzyskie": [
-      5.87,
-      6.31,
-      7.38
+      5.82,
+      6.46,
+      7.16
     ],
     "warmińsko-mazurskie": [
-      5.49,
       null,
-      7.09
+      null,
+      null
     ],
     "wielkopolskie": [
-      5.81,
-      6.55,
-      7.36
+      5.4,
+      6.43,
+      7.0
     ],
     "zachodniopomorskie": [
-      5.78,
-      6.48,
-      7.22
+      5.68,
+      6.33,
+      6.97
     ]
   }
 }

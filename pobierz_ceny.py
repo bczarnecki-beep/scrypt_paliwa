@@ -37,8 +37,9 @@ WOJEWODZTWA = [
 ]
 
 CENA_MIN, CENA_MAX = 3.0, 15.0      # zł/l – wszystko poza zakresem traktujemy jak błąd odczytu
-MIN_WOJEWODZTW_Z_CENA = 10          # mniej = strona źródłowa się zmieniła albo ma awarię
-MAX_BRAKUJACYCH_WOJEWODZTW = 3      # więcej brakujących wierszy = strona źródłowa się zmieniła
+MIN_WOJEWODZTW_Z_CENA = 3           # mniej = strona źródłowa się zmieniła albo ma awarię
+# Od 12.2026 AutoCentrum pokazuje tylko województwa z aktualnymi notowaniami (np. 7 z 16) –
+# brakujące zapisujemy jako brak notowań (null), strona pokazuje je jako „brak danych”.
 DNI_NIEDOSTEPNOSCI_ALARM = 2        # źródło nie działa, a ostatnie ceny mają tyle dni = e-mail z GitHuba
 PROBY, PAUZA_S = 3, 60              # ponowne próby przy chwilowej awarii źródła
 DNI_BEZ_ZMIAN_ALARM = 7             # tyle dni bez żadnej zmiany cen = podejrzenie, że źródło stanęło
@@ -70,32 +71,36 @@ def bez_tagow(fragment):
     return html.unescape(re.sub(r"<[^>]+>", " ", fragment)).strip()
 
 
-def parsuj(strona):
-    # --- średnie krajowe: kafelki <a href="/paliwa/ceny-paliw/pb/"> ... <div class="price"> 7,86
-    polska = []
-    for _, slug in PALIWA:
-        m = re.search(
-            r'href="/paliwa/ceny-paliw/' + re.escape(slug) + r'/"[^>]*>.*?<div class="price">(.*?)</div>',
-            strona, re.S)
-        polska.append(cena(bez_tagow(m.group(1))) if m else None)
+BEZ_OGONKOW = str.maketrans("ąćęłńóśźż", "acelnoszz")
 
-    # --- tabela województw
+
+def link_z_cena(strona, sciezka):
+    """Tekst pierwszego linku <a href="/paliwa/ceny-paliw/<sciezka>/">…</a> jako cena albo None.
+
+    Szukamy po adresach linków, nie po klasach CSS – AutoCentrum zmienia wygląd strony
+    (np. 11.2026 przeszło na Tailwind), a adresy podstron z cenami zostają takie same."""
+    m = re.search(r'href="/paliwa/ceny-paliw/' + re.escape(sciezka) + r'/"[^>]*>(.*?)</a>', strona, re.S)
+    return cena(bez_tagow(m.group(1))) if m else None
+
+
+def parsuj(strona):
+    # --- średnie krajowe: kafelek <a href="/paliwa/ceny-paliw/pb/"> <h3>95</h3> <div> 7,86 zł </div></a>
+    # (cena() bierze pierwszą liczbę z przecinkiem, więc nagłówek „95” jest pomijany)
+    polska = [link_z_cena(strona, slug) for _, slug in PALIWA]
+    if any(v is None for v in polska):      # zapas: opis w danych strukturalnych „Średnia cena 95 w Polsce: 7.86”
+        for k, (_, slug) in enumerate(PALIWA):
+            if polska[k] is None:
+                nazwa = {"pb": "95", "pb-premium": "98", "on": "ON"}[slug]
+                m = re.search(r'rednia cena ' + nazwa + r' w Polsce: (\d{1,2}[.,]\d{1,2})', strona)
+                polska[k] = cena(m.group(1)) if m else None
+
+    # --- województwa: <a href="/paliwa/ceny-paliw/lodzkie/pb/">7,97</a> (adresy bez polskich znaków)
     regiony = {}
-    tabela = re.search(r'<table class="petrols-table.*?</table>', strona, re.S)
-    if not tabela:
-        raise BladDanych("Nie znaleziono tabeli województw (petrols-table).")
-    for wiersz in re.findall(r"<tr>.*?</tr>", tabela.group(0), re.S):
-        nazwa = re.search(r'class="row-link">(.*?)</a>', wiersz, re.S)
-        if not nazwa:
-            continue
-        woj = bez_tagow(nazwa.group(1)).lower()
-        if woj not in WOJEWODZTWA:
-            continue
-        ceny = []
-        for _, slug in PALIWA:
-            m = re.search(r'href="/paliwa/ceny-paliw/[^"/]+/' + re.escape(slug) + r'/"[^>]*>(.*?)</a>', wiersz, re.S)
-            ceny.append(cena(bez_tagow(m.group(1))) if m else None)
-        regiony[woj] = ceny
+    for woj in WOJEWODZTWA:
+        adres = woj.translate(BEZ_OGONKOW)
+        if 'href="/paliwa/ceny-paliw/%s/' % adres not in strona:
+            continue                        # brak wiersza – obsługuje sprawdz()
+        regiony[woj] = [link_z_cena(strona, adres + "/" + slug) for _, slug in PALIWA]
     return polska, regiony
 
 
@@ -103,10 +108,9 @@ def sprawdz(polska, regiony):
     if any(v is None for v in polska):
         raise BladDanych("Brak średniej krajowej dla któregoś paliwa: %r" % (polska,))
     brakujace = [w for w in WOJEWODZTWA if w not in regiony]
-    if len(brakujace) > MAX_BRAKUJACYCH_WOJEWODZTW:
-        raise BladDanych("Brak województw w tabeli: " + ", ".join(brakujace))
-    for w in brakujace:                 # AutoCentrum czasem pomija województwo bez notowań
-        print("Uwaga: brak wiersza dla województwa %s – zapisuję jako brak notowań." % w)
+    if brakujace:                       # AutoCentrum pomija województwa bez notowań
+        print("Uwaga: brak notowań dla: %s – zapisuję jako brak danych." % ", ".join(brakujace))
+    for w in brakujace:
         regiony[w] = [None, None, None]
     z_cena = sum(1 for c in regiony.values() if any(v is not None for v in c))
     if z_cena < MIN_WOJEWODZTW_Z_CENA:
