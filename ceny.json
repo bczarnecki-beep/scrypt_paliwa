@@ -1,10 +1,10 @@
 {
-  "data": "2026-12-08",
+  "data": "2026-12-09",
   "zrodlo": "AutoCentrum.pl",
   "polska": [
-    5.73,
-    6.43,
-    6.92
+    5.7,
+    6.41,
+    6.87
   ],
   "regiony": {
     "dolnośląskie": [
@@ -68,9 +68,9 @@
       null
     ],
     "świętokrzyskie": [
-      5.93,
-      6.56,
-      7.22
+      5.99,
+      6.63,
+      7.25
     ],
     "warmińsko-mazurskie": [
       null,
