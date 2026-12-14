@@ -1325,10 +1325,10 @@ data,region,pb95,pb98,on
 2026-12-13,warmińsko-mazurskie,,,
 2026-12-13,wielkopolskie,5.60,,
 2026-12-13,zachodniopomorskie,5.59,6.38,6.89
-2026-12-14,polska,5.69,6.48,7.06
-2026-12-14,dolnośląskie,5.69,6.52,6.90
+2026-12-14,polska,5.74,6.49,7.05
+2026-12-14,dolnośląskie,5.69,6.52,6.89
 2026-12-14,kujawsko-pomorskie,,,
-2026-12-14,lubelskie,,,
+2026-12-14,lubelskie,5.92,,6.89
 2026-12-14,lubuskie,,,
 2026-12-14,łódzkie,,,
 2026-12-14,małopolskie,5.88,,
@@ -1336,9 +1336,9 @@ data,region,pb95,pb98,on
 2026-12-14,opolskie,,,
 2026-12-14,podkarpackie,,,
 2026-12-14,podlaskie,,,7.60
-2026-12-14,pomorskie,,,
+2026-12-14,pomorskie,,,7.60
 2026-12-14,śląskie,5.79,6.53,6.91
-2026-12-14,świętokrzyskie,,,
+2026-12-14,świętokrzyskie,5.92,6.51,6.89
 2026-12-14,warmińsko-mazurskie,,,
-2026-12-14,wielkopolskie,5.60,,
+2026-12-14,wielkopolskie,5.75,6.51,6.89
 2026-12-14,zachodniopomorskie,5.50,6.38,6.80
